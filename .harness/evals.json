@@ -1,0 +1,17 @@
+{
+  "checks": [
+    {
+      "id": "agent-instructions",
+      "kind": "contains",
+      "path": "AGENTS.md",
+      "value": "## Validação"
+    },
+    {
+      "id": "human-approval",
+      "kind": "contains",
+      "path": ".harness/policy.md",
+      "value": "Revisão humana é obrigatória"
+    }
+  ],
+  "schema_version": 1
+}

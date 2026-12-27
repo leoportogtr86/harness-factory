@@ -1,0 +1,2 @@
+# Contribuindo
+Abra uma issue com problema, evidência reproduzível, escopo e critérios de aceitação. Faça alterações pequenas. Leia AGENTS.md, execute a suíte unittest e a validação. Envie PR explicando riscos e comandos executados. Não inclua segredos ou dados de clientes. Refinamentos devem ter justificativa, diff e aprovação humana. Para vulnerabilidade, evite publicar detalhes exploráveis antes de estabelecer um canal privado com os mantenedores.

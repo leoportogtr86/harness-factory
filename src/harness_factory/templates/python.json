@@ -1,0 +1,11 @@
+{
+  "label": "Python",
+  "rules": [
+    "Separe domínio, interfaces e adaptadores quando houver complexidade que justifique.",
+    "Preserve a versão Python, ambiente virtual e gerenciador de dependências do projeto.",
+    "Use tipagem nas interfaces e trate exceções específicas.",
+    "Teste comportamento e casos de erro; evite monkeypatch global permanente."
+  ],
+  "test_hint": "Consulte a configuração real: python -m unittest discover ou pytest se disponível.",
+  "markers": ["pyproject.toml", "requirements.txt", "setup.py", "setup.cfg"]
+}

@@ -1,0 +1,11 @@
+{
+  "label": "Java / Spring Boot",
+  "rules": [
+    "Mantenha regras de negócio fora dos controllers; controllers validam entrada e delegam casos de uso.",
+    "Respeite as camadas existentes e as fronteiras transacionais. Prefira injeção por construtor.",
+    "Cubra idempotência, falhas de integração e persistência quando aplicável.",
+    "Não altere a versão Java nem a configuração Maven/Gradle sem decisão explícita."
+  ],
+  "test_hint": "Use ./mvnw test, mvn test ou ./gradlew test conforme o projeto; valide a versão do JDK.",
+  "markers": ["pom.xml", "build.gradle", "build.gradle.kts"]
+}

@@ -1,0 +1,2 @@
+# Exemplo: mensagens duplicadas
+Cenário ilustrativo: revisão detectou que um consumidor repete efeitos ao receber a mesma mensagem. Registre evidências sem dados sensíveis no sistema de issues. Classifique como idempotency. Gere a proposta, inspecione o diff, aprove explicitamente e acrescente testes de negócio no consumidor. Compare o comportamento em nova tarefa piloto; o check textual da Factory não prova idempotência.

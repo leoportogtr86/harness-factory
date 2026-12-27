@@ -1,0 +1,8 @@
+{
+  "refinement": {
+    "human_approval_required": true,
+    "target": "AGENTS.md"
+  },
+  "schema_version": 1,
+  "stack": "python"
+}

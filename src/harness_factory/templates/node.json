@@ -1,0 +1,11 @@
+{
+  "label": "Node.js",
+  "rules": [
+    "Preserve o gerenciador de pacotes e o lockfile adotados pelo projeto.",
+    "Valide entradas externas; isole efeitos de I/O e trate erros assíncronos.",
+    "Evite dependências novas sem justificativa e revisão.",
+    "Não exponha segredos em bundles, logs ou código cliente."
+  ],
+  "test_hint": "Consulte os scripts reais de package.json e execute o comando de testes do gerenciador adotado.",
+  "markers": ["package.json"]
+}
