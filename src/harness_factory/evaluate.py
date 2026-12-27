@@ -9,9 +9,10 @@ from .project import HarnessError, read_json, read_text, safe_path, write_new, j
 
 
 def check_config(config):
-    return (isinstance(config, dict) and config.get("schema_version") == 1
+    return (isinstance(config, dict) and type(config.get("schema_version")) is int and config["schema_version"] == 1
             and config.get("stack") in STACKS
-            and config.get("refinement") == {"target": "AGENTS.md", "human_approval_required": True})
+            and config.get("refinement") == {"target": "AGENTS.md", "human_approval_required": True}
+            and config["refinement"]["human_approval_required"] is True)
 
 
 def validate(root: Path) -> dict:
@@ -37,7 +38,7 @@ def validate(root: Path) -> dict:
 
 def load_checks(root: Path) -> list:
     data = read_json(root, ".harness/evals.json")
-    if not isinstance(data, dict) or data.get("schema_version") != 1:
+    if not isinstance(data, dict) or type(data.get("schema_version")) is not int or data["schema_version"] != 1:
         raise HarnessError("Esquema de avaliações incompatível.")
     checks = data.get("checks")
     if not isinstance(checks, list) or not 1 <= len(checks) <= 100:
@@ -87,14 +88,21 @@ def metrics(root: Path) -> dict:
     folder = safe_path(root, ".harness/runs")
     reports = []
     if folder.exists():
-        for p in sorted(folder.glob("*.json")):
-            r = read_json(root, f".harness/runs/{p.name}")
-            if (not isinstance(r, dict) or r.get("schema_version") != 1
+        if not folder.is_dir():
+            raise HarnessError("Diretório de histórico inválido.")
+        for entries, p in enumerate(folder.iterdir(), 1):
+            if entries > 2000:
+                raise HarnessError("Histórico excede 2000 entradas; arquive registros antigos.")
+            if p.suffix != ".json":
+                continue
+            r = read_json(root, f".harness/runs/{p.name}", limit=64_000)
+            if (not isinstance(r, dict) or type(r.get("schema_version")) is not int or r["schema_version"] != 1
                     or type(r.get("total")) is not int or type(r.get("aprovados")) is not int
-                    or not 0 <= r["aprovados"] <= r["total"] or r["total"] <= 0
-                    or not isinstance(r.get("timestamp"), str) or type(r.get("ok")) is not bool):
+                    or not 0 <= r["aprovados"] <= r["total"] or not 1 <= r["total"] <= 100
+                    or not isinstance(r.get("timestamp"), str) or len(r["timestamp"]) > 64
+                    or type(r.get("ok")) is not bool or r["ok"] != (r["aprovados"] == r["total"])):
                 raise HarnessError(f"Registro inválido: {p.name}")
-            reports.append(r)
+            reports.append({k: r[k] for k in ("timestamp", "total", "aprovados", "ok")})
     total = sum(r["total"] for r in reports)
     passed = sum(r["aprovados"] for r in reports)
     return {"execucoes": len(reports), "execucoes_aprovadas": sum(r["ok"] for r in reports),

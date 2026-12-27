@@ -37,8 +37,8 @@ def parser():
 
 def main(argv=None):
     a = parser().parse_args(argv)
-    root = a.root.resolve()
     try:
+        root = a.root.resolve()
         if not root.is_dir():
             raise HarnessError("A raiz deve ser um diretório existente.")
         if a.command == "scan":
@@ -60,6 +60,6 @@ def main(argv=None):
             result = apply(root, a.proposal_id, a.approve)
         print(json_text(result), end="")
         return 0 if result.get("ok", True) else 1
-    except (HarnessError, OSError, UnicodeError) as exc:
+    except (HarnessError, OSError, UnicodeError, RuntimeError) as exc:
         print(f"Erro: {exc}", file=sys.stderr)
         return 2

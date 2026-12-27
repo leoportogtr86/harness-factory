@@ -1,10 +1,10 @@
 [build-system]
-requires = ["setuptools>=77"]
+requires = ["setuptools==84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "harness-factory"
-version = "0.1.0"
+version = "0.1.1"
 description = "CLI local para projetar, avaliar e evoluir harnesses de engenharia"
 readme = "README.md"
 requires-python = ">=3.10"

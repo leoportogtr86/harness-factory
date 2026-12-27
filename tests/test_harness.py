@@ -1,6 +1,7 @@
 import contextlib
 import io
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -9,7 +10,7 @@ from harness_factory.cli import main
 from harness_factory.generate import generate, scan, STACKS
 from harness_factory.evaluate import validate, evaluate, metrics
 from harness_factory.refine import propose, apply
-from harness_factory.project import HarnessError, read_text, safe_path
+from harness_factory.project import HarnessError, read_text, safe_path, read_json, atomic_replace, write_new
 
 
 class HarnessTests(unittest.TestCase):
@@ -126,6 +127,90 @@ class HarnessTests(unittest.TestCase):
         p.write_text(json.dumps(data))
         with self.assertRaises(HarnessError):
             apply(self.root, key, key)
+
+    def test_hardlink_refused(self):
+        self.init()
+        with tempfile.TemporaryDirectory() as outside:
+            sentinel = Path(outside) / "fixture"
+            sentinel.write_text("synthetic private marker")
+            agent = self.root / "AGENTS.md"
+            agent.unlink()
+            os.link(sentinel, agent)
+            with self.assertRaises(HarnessError):
+                read_text(self.root, "AGENTS.md")
+            self.assertFalse(validate(self.root)["ok"])
+            self.assertEqual(sentinel.read_text(), "synthetic private marker")
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "POSIX only")
+    def test_special_file_refused_without_blocking(self):
+        os.mkfifo(self.root / "fixture")
+        with self.assertRaises(HarnessError):
+            read_text(self.root, "fixture")
+
+    def test_read_limit(self):
+        p = self.root / "fixture"
+        p.write_bytes(b"x" * 32)
+        with self.assertRaises(HarnessError):
+            read_text(self.root, "fixture", 16)
+
+    def test_json_duplicate_nonfinite_and_deep(self):
+        path = self.root / "fixture.json"
+        for raw in ('{"x":1,"x":2}', '{"x":NaN}', '[' * 1500 + '0' + ']' * 1500):
+            with self.subTest(size=len(raw)):
+                path.write_text(raw)
+                with self.assertRaises(HarnessError):
+                    read_json(self.root, "fixture.json")
+
+    def test_atomic_replace_refuses_changed_base(self):
+        p = self.root / "AGENTS.md"
+        p.write_text("human change")
+        with self.assertRaises(HarnessError):
+            atomic_replace(self.root, "AGENTS.md", "new", expected="old")
+        self.assertEqual(p.read_text(), "human change")
+
+    def test_write_new_cannot_follow_symlink_or_overwrite(self):
+        with tempfile.TemporaryDirectory() as outside:
+            target = Path(outside) / "fixture"
+            target.write_text("unchanged")
+            (self.root / "fixture").symlink_to(target)
+            with self.assertRaises(HarnessError):
+                write_new(self.root, "fixture", "new")
+            self.assertEqual(target.read_text(), "unchanged")
+        (self.root / "existing").write_text("original")
+        with self.assertRaises(FileExistsError):
+            write_new(self.root, "existing", "new")
+        self.assertEqual((self.root / "existing").read_text(), "original")
+
+    def test_config_does_not_accept_numeric_approval_or_boolean_version(self):
+        self.init()
+        p = self.root / ".harness/config.json"
+        data = json.loads(p.read_text())
+        data["refinement"]["human_approval_required"] = 1
+        p.write_text(json.dumps(data))
+        self.assertFalse(validate(self.root)["ok"])
+        data["refinement"]["human_approval_required"] = True
+        data["schema_version"] = True
+        p.write_text(json.dumps(data))
+        self.assertFalse(validate(self.root)["ok"])
+
+    def test_metrics_rejects_inconsistent_record(self):
+        self.init()
+        evaluate(self.root)
+        path = next((self.root / ".harness/runs").glob("*.json"))
+        r = json.loads(path.read_text())
+        r["ok"] = not r["ok"]
+        path.write_text(json.dumps(r))
+        with self.assertRaises(HarnessError):
+            metrics(self.root)
+
+    def test_metrics_bounded_entries(self):
+        self.init()
+        folder = self.root / ".harness/runs"
+        folder.mkdir()
+        for i in range(2001):
+            (folder / f"fixture-{i}").touch()
+        with self.assertRaises(HarnessError):
+            metrics(self.root)
 
     def test_cli_exit_codes(self):
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):

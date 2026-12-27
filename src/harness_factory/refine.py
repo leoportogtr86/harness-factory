@@ -62,7 +62,7 @@ def apply(root: Path, proposal_id: str, approval: str) -> dict:
     old = read_text(root, "AGENTS.md")
     if digest(json_text(p)) != proposal_id or p != proposal_for(old, p["category"]):
         raise HarnessError("Proposta alterada, base desatualizada ou mudança fora do catálogo.")
-    atomic_replace(root, "AGENTS.md", old + p["addition"])
+    atomic_replace(root, "AGENTS.md", old + p["addition"], expected=old)
     return {"ok": True, "proposal_id": proposal_id, "arquivo": "AGENTS.md",
             "antes_sha256": p["base_sha256"], "depois_sha256": digest(old + p["addition"]),
             "observacao": "Revise o diff no Git e submeta por PR; nenhum commit foi criado."}
