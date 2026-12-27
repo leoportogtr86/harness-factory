@@ -2,7 +2,7 @@
 
 CLI open source para inicializar, validar, avaliar e refinar harnesses de engenharia de software orientada por agentes. O harness é o conjunto versionável de instruções, responsabilidades, controles e mecanismos de feedback que orienta o trabalho dos agentes.
 
-**Versão 0.1.0 — MVP local.** Python 3.10+, sem dependências de execução. Licença MIT.
+**Versão 0.1.1 — MVP local.** Python 3.10+, sem dependências de execução. Licença MIT.
 
 ## Instalação
 
@@ -15,7 +15,7 @@ python -m pip install .
 harness --help
 ```
 
-No PowerShell, ative o ambiente com `.venv\Scripts\Activate.ps1`. O ZIP inclui um wheel para instalação offline: `python -m pip install --no-deps release/harness_factory-0.1.0-py3-none-any.whl`. O build a partir do código utiliza setuptools; também é possível executar diretamente:
+No PowerShell, ative o ambiente com `.venv\Scripts\Activate.ps1`. O repositório inclui um wheel para instalação offline: `python -m pip install --no-deps release/harness_factory-0.1.1-py3-none-any.whl`. O build a partir do código utiliza setuptools; também é possível executar diretamente:
 
 ```bash
 PYTHONPATH=src python -m harness_factory --help
@@ -96,6 +96,8 @@ O projeto usa seu próprio harness. CI disponível em .github/workflows/ci.yml p
 - [Especificação](docs/SPEC.md)
 - [Arquitetura](docs/ARCHITECTURE.md)
 - [Limitações](docs/LIMITACOES.md)
+- [Política de segurança](SECURITY.md)
+- [Auditoria de segurança 0.1.1](docs/AUDITORIA-SEGURANCA.md)
 - [Guia de contribuição](CONTRIBUTING.md)
 - [Exemplo de incidente](examples/INCIDENTE.md)
 
